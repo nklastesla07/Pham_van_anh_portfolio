@@ -21,7 +21,7 @@ export default function Page() {
         playsInline
         poster="/images/gargantua-bg.png"
       >
-        <source src="/videos/new_intro.mp4" type="video/mp4" />
+        <source src="/videos/interstellar-bg.mp4" type="video/mp4" />
       </video>
       {/* Gargantua fallback layer behind video */}
       <div
