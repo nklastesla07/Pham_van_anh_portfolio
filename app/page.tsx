@@ -1,3 +1,5 @@
+"use client"
+
 import { useEffect, useRef, useState } from "react"
 import { IntroSequence } from "@/components/intro-sequence"
 import { StarField } from "@/components/star-field"
