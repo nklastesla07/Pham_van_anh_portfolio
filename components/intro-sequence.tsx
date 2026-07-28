@@ -22,22 +22,6 @@ export function IntroSequence({ onComplete }: IntroSequenceProps) {
     }
   }, [phase])
 
-  const playIntroAudio = async () => {
-    const video = videoRef.current
-    if (!video) return
-
-    video.currentTime = 0
-    video.volume = 0.28
-    video.muted = false
-
-    try {
-      await video.play()
-    } catch {
-      // Browsers may block autoplay until the first user interaction.
-    }
-  }
-
-  // Trigger the flash, then unmount after it fades
   const startFlash = () => {
     setPhase((p) => (p === "playing" ? "flash" : p))
   }
@@ -96,7 +80,6 @@ export function IntroSequence({ onComplete }: IntroSequenceProps) {
       {phase === "playing" && (
         <button
           onClick={() => {
-            void playIntroAudio()
             startFlash()
           }}
           className="absolute bottom-6 right-6 rounded-full border border-primary/40 bg-background/40 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.25em] text-primary backdrop-blur-sm transition-colors hover:text-primary-foreground hover:bg-primary/80"
