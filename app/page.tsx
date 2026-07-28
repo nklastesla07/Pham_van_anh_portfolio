@@ -20,7 +20,7 @@ export default function Page() {
 
     const playAudio = async () => {
       audio.loop = true
-      audio.volume = 0.18
+      audio.volume = 0.5
       audio.muted = false
 
       try {

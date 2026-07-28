@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react"
 
-type Phase = "playing" | "flash" | "done"
+type Phase = "idle" | "playing" | "flash" | "done"
 
 type IntroSequenceProps = {
   onComplete?: () => void
 }
 
 export function IntroSequence({ onComplete }: IntroSequenceProps) {
-  const [phase, setPhase] = useState<Phase>("playing")
+  const [phase, setPhase] = useState<Phase>("idle")
   const videoRef = useRef<HTMLVideoElement>(null)
 
   // Lock scroll while the intro is on screen
@@ -23,7 +23,28 @@ export function IntroSequence({ onComplete }: IntroSequenceProps) {
   }, [phase])
 
   const startFlash = () => {
-    setPhase((p) => (p === "playing" ? "flash" : p))
+    setPhase((p) => (p === "playing" || p === "idle" ? "flash" : p))
+  }
+
+  const startPlaying = async () => {
+    setPhase((p) => (p === "idle" ? "playing" : p))
+
+    const video = videoRef.current
+    if (!video) return
+
+      try {
+      // Unmute and set a moderate volume on user gesture
+      try {
+        video.muted = false
+      } catch {}
+      try {
+        video.volume = 0.5
+      } catch {}
+
+      await video.play()
+    } catch {
+      // ignore play failures
+    }
   }
 
   useEffect(() => {
@@ -46,8 +67,6 @@ export function IntroSequence({ onComplete }: IntroSequenceProps) {
   useEffect(() => {
     if (phase !== "playing") return
 
-    void playIntroAudio()
-
     return () => {
       const video = videoRef.current
       if (video) {
@@ -68,13 +87,22 @@ export function IntroSequence({ onComplete }: IntroSequenceProps) {
       <video
         ref={videoRef}
         className="h-full w-full object-cover"
-        autoPlay
-        muted
         playsInline
         onEnded={startFlash}
       >
         <source src="/videos/intro.mp4" type="video/mp4" />
       </video>
+
+      {/* Click-to-start overlay shown before the intro begins */}
+      {phase === "idle" && (
+        <button
+          onClick={startPlaying}
+          className="absolute inset-0 z-20 flex items-center justify-center bg-background/80 font-mono text-sm uppercase tracking-[0.25em] text-primary transition-opacity hover:bg-background/70"
+          aria-label="Click to start intro"
+        >
+          <span className="rounded-md border border-primary/40 bg-background/40 px-6 py-3 text-lg">Click to start</span>
+        </button>
+      )}
 
       {/* Skip control */}
       {phase === "playing" && (
